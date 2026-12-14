@@ -1,0 +1,21 @@
+[
+ {"lang":"en","name":"English","win":"arial.ttf","text":"Office AVATAR, waffle To Yo"},
+ {"lang":"vi","name":"Vietnamese","win":"arial.ttf","text":"Tất cả mọi người sinh ra đều được tự do và bình đẳng"},
+ {"lang":"vi","name":"Vietnamese, separate marks","win":"arial.ttf","text":"Tâ\u0301t ca\u0309 mo\u0323i ngu\u031bo\u031b\u0300i"},
+ {"lang":"ar","name":"Arabic","win":"arial.ttf","text":"يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق"},
+ {"lang":"fa","name":"Persian","win":"arial.ttf","text":"تمام افراد بشر آزاد به دنیا می‌آیند"},
+ {"lang":"ur","name":"Urdu","win":"arial.ttf","text":"تمام انسان آزاد اور حقوق و عزت کے اعتبار سے برابر پیدا ہوئے ہیں"},
+ {"lang":"he","name":"Hebrew","win":"arial.ttf","text":"כל בני האדם נולדו בני חורין (שָׁלוֹם)"},
+ {"lang":"ar","name":"Mixed directions","win":"arial.ttf","text":"HP 100 نقطة حياة (Level 3) مرحبا!"},
+ {"lang":"hi","name":"Hindi","win":"nirmala.ttc","text":"सभी मनुष्यों को गौरव और अधिकारों के मामले में स्वतन्त्रता"},
+ {"lang":"bn","name":"Bengali","win":"nirmala.ttc","text":"সমস্ত মানুষ স্বাধীনভাবে সমান মর্যাদা এবং অধিকার নিয়ে জন্মগ্রহণ করে"},
+ {"lang":"ta","name":"Tamil","win":"nirmala.ttc","text":"மனிதப் பிறவியினர் சகலரும் சுதந்திரமாகவே பிறக்கின்றனர்"},
+ {"lang":"th","name":"Thai","win":"leelawui.ttf","text":"มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกัน ที่นี่ น้ำ"},
+ {"lang":"km","name":"Khmer","win":"leelawui.ttf","text":"មនុស្សទាំងអស់ កើតមកមានសេរីភាព និងសមភាព"},
+ {"lang":"my","name":"Burmese","win":"mmrtext.ttf","text":"လူတိုင်းသည် တူညီ လွတ်လပ်သော ဂုဏ်သိက္ခာဖြင့်"},
+ {"lang":"ja","name":"Japanese","win":"yugothr.ttc","text":"すべての人間は、生まれながらにして自由であり、平等である。"},
+ {"lang":"zh-Hans","name":"Chinese","win":"msyh.ttc","text":"人人生而自由，在尊严和权利上一律平等。"},
+ {"lang":"ko","name":"Korean","win":"malgun.ttf","text":"모든 인간은 태어날 때부터 자유로우며 동등하다."},
+ {"lang":"ko","name":"Korean, separate letters","win":"malgun.ttf","text":"\u1112\u1161\u11ab\u1100\u1173\u11af"},
+ {"lang":"en","name":"Emoji","win":"seguiemj.ttf","text":"😀 👩‍💻 👨‍👩‍👧‍👦 🇲🇽 👍🏽 ❤️"}
+]

@@ -1,0 +1,10 @@
+{
+  "timeout": 900000,
+  "steps": [
+    {"until": "shot tests ", "timeout": 300000}, {"shot": "tests"},
+    {"until": "shot languages ", "timeout": 120000}, {"shot": "languages"},
+    {"until": "shot styles ", "timeout": 120000}, {"shot": "styles"},
+    {"until": "shot carets ", "timeout": 120000}, {"shot": "carets"},
+    {"until": "RESULT=", "timeout": 600000}, {"shot": "benchmark"}
+  ]
+}

@@ -1,0 +1,382 @@
+[gml_api]
+module GMHarfBuzz;
+
+// GMHarfBuzz: text in every writing system for GameMaker. Arabic letters join, Hindi and Thai marks go where they belong,
+// Hebrew runs from right to left, and lines break where the Unicode rules allow it.
+//
+// Most games only need GMHarfBuzz_Tools: harfbuzz_font_add, harfbuzz_draw_set_font, harfbuzz_draw_text, harfbuzz_draw_text_ext,
+// harfbuzz_string_width ... They are made of the functions below, which are also there for you.
+//
+// Fonts and layouts are numbers above 0 that are never used twice. 0 = it failed.
+// Functions that return an int32 give 0 or more when they worked and a negative HarfbuzzError when not; harfbuzz_last_error() says why.
+// Places in a text count characters as string_length does: 0 is before the first one (GMTextInput counts the same way).
+// Names that start with __ are the plumbing of GMHarfBuzz_Tools. Answers without an upper limit (lines, glyphs, triangles ...) wait as
+// bytes: the function returns how many, 0 = none, and __harfbuzz_result_read copies them. extgen's own arrays throw when they are
+// longer than its return buffer.
+
+[global, bind = typed_gml]
+enum HarfbuzzError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,    // no such font or layout (any more)
+    InvalidArgument = -2,
+    NotAFont = -3,         // the bytes are no TrueType, OpenType or collection file, or they are damaged
+    NotReady = -4,         // a browser that is still loading: harfbuzz_is_ready()
+    BufferTooSmall = -5,
+    OutOfMemory = -6,
+    AtlasFull = -7,        // one text needs more than all texture pages: some letters are missing
+    NotSupported = -8      // this build has no colour glyphs (the small HTML5 build)
+}
+
+[global, bind = typed_gml]
+enum HarfbuzzDirection : int32
+{
+    Auto = 0,         // each paragraph follows its first strong letter
+    LeftToRight = 1,
+    RightToLeft = 2
+}
+
+[global, bind = typed_gml]
+enum HarfbuzzAlign : int32
+{
+    Start = 0,    // where the paragraph begins: left for English, right for Arabic
+    End = 1,
+    Left = 2,
+    Center = 3,
+    Right = 4,
+    Justify = 5   // both edges, by wider spaces; the last line as Start
+}
+
+[global, bind = typed_gml]
+enum HarfbuzzWrap : int32
+{
+    Word = 0,     // where Unicode allows a break. A word longer than the line is cut between letters
+    Letter = 1,   // between any two letters
+    None = 2      // only at line ends of the text
+}
+
+// harfbuzz_text_breaks
+[global, bind = typed_gml]
+enum HarfbuzzBreak : int32
+{
+    Letter = 0,   // what a reader calls one letter: an emoji family is one, a letter with its marks too
+    Word = 1,
+    Line = 2
+}
+
+// harfbuzz_layout_set_option
+[global, bind = typed_gml]
+enum HarfbuzzOption : int32
+{
+    Width = 0,          // pixels; lines break there. 0 = no limit, the default
+    Align = 1,          // HarfbuzzAlign. Without a width, to the longest line
+    Direction = 2,      // HarfbuzzDirection
+    Wrap = 3,           // HarfbuzzWrap
+    LineHeight = 4,     // pixels from line to line. 0 = what the font says, the default
+    LetterSpacing = 5,  // pixels after each letter. Joined scripts (Arabic, Hindi ...) stay joined and ignore it
+    WordSpacing = 6,    // pixels added to each space
+    MaxLines = 7,       // 0 = all. More text ends with "..."
+    TabWidth = 8        // pixels. 0 = 8 spaces, the default
+}
+
+// harfbuzz_layout_span: what a part of a text has of its own
+[global, bind = typed_gml]
+enum HarfbuzzSpan : int32
+{
+    Font = 0,
+    Size = 1,           // pixels
+    Color = 2,          // a GameMaker colour; -1 = the draw colour
+    Alpha = 3,
+    Underline = 4,      // 0 or 1
+    Strike = 5,         // 0 or 1
+    Shift = 6,          // pixels up, for x² and H₂O
+    LetterSpacing = 7,
+    OutlineWidth = 8,   // pixels, up to a sixth of the size
+    OutlineColor = 9,
+    OutlineAlpha = 10,
+    ShadowX = 11,       // pixels
+    ShadowY = 12,
+    ShadowBlur = 13,    // pixels, up to a sixth of the size
+    ShadowColor = 14,
+    ShadowAlpha = 15    // 0 = no shadow, the default
+}
+
+// harfbuzz_layout_move_caret
+[global, bind = typed_gml]
+enum HarfbuzzMove : int32
+{
+    Left = 0,       // as seen on the screen, also in text from right to left
+    Right = 1,
+    WordLeft = 2,
+    WordRight = 3,
+    Up = 4,
+    Down = 5,
+    LineStart = 6,
+    LineEnd = 7
+}
+
+[global]
+class `[[HarfbuzzFontInfo]]` prototype Object
+{
+    [field] property family : string { get; set; }
+    [field] property style : string { get; set; }
+    [field] property units : int32 { get; set; }          // units per em: the fields below are in pixels at size 1, so multiply by the size
+    [field] property ascender : real { get; set; }        // above the baseline
+    [field] property descender : real { get; set; }       // below the baseline, above 0
+    [field] property line_gap : real { get; set; }
+    [field] property glyphs : int32 { get; set; }
+    [field] property faces : int32 { get; set; }          // how many fonts the file has (.ttc)
+    [field] property variable : bool { get; set; }
+    [field] property has_color : bool { get; set; }       // colour emoji
+}
+
+[global]
+class `[[HarfbuzzSize]]` prototype Object
+{
+    [field] property width : real { get; set; }
+    [field] property height : real { get; set; }
+    [field] property lines : int32 { get; set; }
+    [field] property missing : int32 { get; set; }        // letters that no font has (drawn as a box)
+    [field] property truncated : bool { get; set; }       // HarfbuzzOption.MaxLines cut it
+    [field] property right_to_left : bool { get; set; }   // the first paragraph
+}
+
+[global]
+class `[[HarfbuzzCaret]]` prototype Object
+{
+    [field] property left : real { get; set; }
+    [field] property top : real { get; set; }
+    [field] property height : real { get; set; }
+    [field] property line : int32 { get; set; }
+    [field] property right_to_left : bool { get; set; }   // what is typed here goes to the left
+}
+
+[global]
+class `[[HarfbuzzHit]]` prototype Object
+{
+    [field] property index : int32 { get; set; }          // where the caret goes
+    [field] property character : int32 { get; set; }      // the character under the point, -1 = none
+    [field] property after : bool { get; set; }           // the caret belongs to the character before it (matters where directions meet)
+}
+
+[global]
+class `[[HarfbuzzAtlasInfo]]` prototype Object
+{
+    [field] property pages : int32 { get; set; }
+    [field] property page_size : int32 { get; set; }
+    [field] property max_pages : int32 { get; set; }
+    [field] property glyphs : int32 { get; set; }
+    [field] property used : real { get; set; }            // 0 to 1
+    [field] property evictions : real { get; set; }       // how often a page was emptied for new letters
+    [field] property bytes : real { get; set; }           // texture memory
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMHarfBuzz 1.0.0 (HarfBuzz 15.2.0)"
+[global, bind = typed_gml]
+function harfbuzz_get_version() : string;
+
+// Always true, except in browsers that compile WebAssembly in the background
+[global, bind = typed_gml]
+function harfbuzz_is_ready() : bool;
+
+// callback() once it is ready, in the next frame on all platforms but HTML5
+[global, bind = typed_gml]
+function harfbuzz_on_ready(callback : func) : int32;
+
+// Why the last function that can fail did so, "" when it worked
+[global, bind = typed_gml]
+function harfbuzz_last_error() : string;
+
+[global, bind = typed_gml]
+function harfbuzz_last_error_code() : int32;
+
+// Frees all fonts and layouts. Called by itself at the end of the game
+[global, finish_fn, bind = typed_gml]
+function harfbuzz_shutdown() : int32;
+
+// Copies the bytes of the last answer that waits
+[global, bind = typed_gml]
+function __harfbuzz_result_read([type_hint = buffer] buffer : gmval, offset : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Fonts. harfbuzz_font_add(file) is in GMHarfBuzz_Tools
+// ---------------------------------------------------------------------------------------------------------------------
+
+// From the bytes of a .ttf, .otf, .ttc or .otc, which are copied. size -1 = to the end. face: which font of a collection
+[global, bind = typed_gml]
+function harfbuzz_font_create([type_hint = buffer] buffer : gmval, offset : real, size : real, face : int32) : real;
+
+// Another weight or width of a variable font: "wght=700, wdth=80". It shares the bytes of the first one
+[global, bind = typed_gml]
+function harfbuzz_font_create_variation(font : real, axes : string) : real;
+
+// Bold and slanted for fonts that have no such style. bold: share of the size, 0.03 is usual. slant: 0.2 is usual
+[global, bind = typed_gml]
+function harfbuzz_font_create_styled(font : real, bold : real, slant : real) : real;
+
+// Layouts that use it keep it until they are freed themselves
+[global, bind = typed_gml]
+function harfbuzz_font_destroy(font : real) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_font_exists(font : real) : bool;
+
+[global, bind = typed_gml, type_hint = HarfbuzzFontInfo]
+function harfbuzz_font_get_info(font : real) : gmval;
+
+// Each: tag, name (both buffer_string), lowest, standard, highest (buffer_f32)
+[global, bind = typed_gml]
+function __harfbuzz_font_axes(font : real) : real;
+
+// Letters that `font` lacks come from `fallback`. The first one added is asked first. scripts: "" = for all, or "Arab, Hebr" (ISO 15924):
+// such a font is also preferred over `font` for these scripts
+[global, bind = typed_gml]
+function harfbuzz_font_add_fallback(font : real, fallback : real, scripts : string) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_font_clear_fallbacks(font : real) : int32;
+
+// OpenType features for all text in this font, as in CSS: "liga=0, ss01, tnum". "" = the usual ones
+[global, bind = typed_gml]
+function harfbuzz_font_set_features(font : real, features : string) : int32;
+
+// The letters of the text that neither the font nor its fallbacks have, each once
+[global, bind = typed_gml]
+function harfbuzz_font_get_missing(font : real, text : string) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The rules of Unicode, without a font
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Places where one letter, word or line can end
+// buffer_s32 each
+[global, bind = typed_gml]
+function __harfbuzz_text_breaks(text : string, kind : int32, language : string) : real;
+
+// Does the text run from right to left (its first strong letter decides)?
+[global, bind = typed_gml]
+function harfbuzz_text_is_right_to_left(text : string) : bool;
+
+// Words of a language that writes without spaces (Thai, Khmer, Burmese, Lao), from a .hbwords file: lines break between words.
+// Without it they break only at spaces, or between letters when a word is longer than the line
+[global, bind = typed_gml]
+function harfbuzz_words_add([type_hint = buffer] buffer : gmval, offset : real, size : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Shaping alone: what HarfBuzz makes of one run of text, in font units. For tests and for drawing of your own
+// ---------------------------------------------------------------------------------------------------------------------
+
+// script "Arab" and language "ur" may be "": they are guessed. Fields: left and baseline are HarfBuzz's offsets, line is 0.
+// No fallback fonts, no line breaks
+// Each: glyph, cluster (buffer_s32), x offset, y offset, x advance, y advance (buffer_f32)
+[global, bind = typed_gml]
+function __harfbuzz_shape(font : real, text : string, direction : int32, script : string, language : string, features : string) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Layouts: a text with its lines, places and styles. harfbuzz_draw_text keeps them for you
+// ---------------------------------------------------------------------------------------------------------------------
+
+// size: pixels per em, as in CSS. Nothing is worked out before the first question or drawing
+[global, bind = typed_gml]
+function harfbuzz_layout_create(font : real, size : real, text : string) : real;
+
+[global, bind = typed_gml]
+function harfbuzz_layout_destroy(layout : real) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_layout_exists(layout : real) : bool;
+
+// Spans stay where they are: clear them when the text is another one
+[global, bind = typed_gml]
+function harfbuzz_layout_set_text(layout : real, text : string) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_layout_set_option(layout : real, option : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_layout_get_option(layout : real, option : int32) : real;
+
+// "ja", "zh-Hans", "ur": some fonts have other shapes for each language, and lines break by its rules
+[global, bind = typed_gml]
+function harfbuzz_layout_set_language(layout : real, language : string) : int32;
+
+// Characters from first up to last (not included) get a value of their own. Later spans win. last -1 = to the end
+[global, bind = typed_gml]
+function harfbuzz_layout_span(layout : real, first : int32, last : int32, what : int32, value : real) : int32;
+
+// The same for OpenType features
+[global, bind = typed_gml]
+function harfbuzz_layout_span_features(layout : real, first : int32, last : int32, features : string) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_layout_clear_spans(layout : real) : int32;
+
+[global, bind = typed_gml, type_hint = HarfbuzzSize]
+function harfbuzz_layout_get_size(layout : real) : gmval;
+
+// Each: first, last, right to left (buffer_s32), left, top, width, height, baseline (buffer_f32)
+[global, bind = typed_gml]
+function __harfbuzz_layout_lines(layout : real) : real;
+
+// Each: glyph, font, cluster, line (buffer_s32), left, baseline, advance (buffer_f32)
+[global, bind = typed_gml]
+function __harfbuzz_layout_glyphs(layout : real) : real;
+
+// after: at the end of a line, or where directions meet, the place after the character before it
+[global, bind = typed_gml, type_hint = HarfbuzzCaret]
+function harfbuzz_layout_get_caret(layout : real, index : int32, after : bool) : gmval;
+
+// The place nearest to a point of the layout
+[global, bind = typed_gml, type_hint = HarfbuzzHit]
+function harfbuzz_layout_hit(layout : real, x : real, y : real) : gmval;
+
+// Where the caret goes from index. move: HarfbuzzMove. goal_x: where Up and Down aim for, -1 = the caret's own place
+[global, bind = typed_gml, type_hint = HarfbuzzHit]
+function harfbuzz_layout_move_caret(layout : real, index : int32, after : bool, move : int32, goal_x : real) : gmval;
+
+// left, top, right, bottom of each rectangle behind the characters from first up to last: several where directions mix
+// buffer_f32 each
+[global, bind = typed_gml]
+function __harfbuzz_layout_selection(layout : real, first : int32, last : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The texture pages. They fill as letters appear; when they are full, the page that was not drawn for the longest time is emptied
+// ---------------------------------------------------------------------------------------------------------------------
+
+// page_size: 256 to 4096, default 1024 (4 MB each, for about 1000 letters). max_pages: 1 to 16, default 4. Empties all pages
+[global, bind = typed_gml]
+function harfbuzz_atlas_configure(page_size : int32, max_pages : int32) : int32;
+
+[global, bind = typed_gml]
+function harfbuzz_atlas_clear() : int32;
+
+[global, bind = typed_gml, type_hint = HarfbuzzAtlasInfo]
+function harfbuzz_atlas_get_info() : gmval;
+
+// Makes the letters of a text now, during loading, rather than when it is drawn. Returns how many were new
+[global, bind = typed_gml]
+function harfbuzz_preload(font : real, size : real, text : string) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Drawing, the plumbing of GMHarfBuzz_Tools. docs/DRAWING.md describes the bytes
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Makes the triangles for a layout drawn `scale` times as large. Returns their version: the same number as before = nothing changed
+[global, bind = typed_gml]
+function __harfbuzz_mesh_prepare(layout : real, scale : real) : real;
+
+// Puts them in line for __harfbuzz_result_read, returns the bytes
+[global, bind = typed_gml]
+function __harfbuzz_mesh_get(layout : real) : real;
+
+// The next part of a page that the graphics card lacks: page, x, y, width, height (buffer_s32) and its pixels.
+[global, bind = typed_gml]
+function __harfbuzz_atlas_next() : real;
+
+// The graphics card lost a page (GameMaker's surfaces can vanish): send it again
+[global, bind = typed_gml]
+function __harfbuzz_atlas_lost(page : int32) : int32;

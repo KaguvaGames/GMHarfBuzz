@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMHarfBuzz_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMHarfBuzz_Tools",
+  "parent":{"name":"GMHarfBuzz","path":"folders/GMHarfBuzz.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

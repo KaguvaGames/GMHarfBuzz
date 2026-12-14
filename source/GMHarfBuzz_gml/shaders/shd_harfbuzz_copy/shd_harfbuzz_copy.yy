@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_harfbuzz_copy",
+  "name":"shd_harfbuzz_copy",
+  "parent":{"name":"GMHarfBuzz","path":"folders/GMHarfBuzz.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
