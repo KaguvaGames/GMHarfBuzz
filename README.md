@@ -34,7 +34,7 @@ Version 1.0.0, GameMaker runtime 2024.14.4. The autotest compares 954 glyphs of 
 | Android 15, emulator (arm64) | 391 passed, 0 failed |
 | iOS, simulator (iPhone 17) | 391 passed, 0 failed |
 | iPhone 13 (iOS 27.2) | 391 passed, 0 failed, same checksum |
-| Android phones | built, **not run on a real one yet** |
+| Pixel 9 (Android 17), 2026-12-22 | 391 passed, 0 failed, same checksum |
 
 - **Checked against a browser:** 19 texts set with the same fonts in Edge look the same, and break their lines at the same places in 17. In Khmer and Burmese the word lists choose other words. [The comparison](docs/images/browser_comparison.png), made with `tests/browser/compare.py`. Four texts with Arabic or Hebrew are up to 27 pixels wider or narrower at size 100, because the browser takes the spaces from the first font and we take them from the script's own.
 - **Checked against Unicode 17:** all test files for directions, letters, words and lines pass, 113,755 cases.
