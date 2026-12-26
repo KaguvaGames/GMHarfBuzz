@@ -21,6 +21,20 @@ harfbuzz_draw_text_ext(20, 60, text, -1, 400);
 
 What GameMaker does today with each script: [docs/BASELINE.md](docs/BASELINE.md).
 
+## When to use it
+
+**A good choice for:**
+
+- Games in Arabic, Hebrew, Hindi, Thai or Burmese, where letters join, change place or run from right to left.
+- Long texts that stay: 2,000 letters took 31 µs to draw on our Windows PC, against 291 µs with draw_text_ext.
+- One font for every size, with outlines, shadows, colour emoji and lines that break correctly.
+
+**Better with something else:**
+
+- Short texts in English, Spanish or other simple scripts: draw_text is faster (6.8 against 24 µs) and needs no extension.
+- Scores and timers that change every frame: draw_text took 5.7 µs and this 104 µs, so keep GameMaker's font for numbers.
+- Pixel fonts and very small text: GameMaker's own fonts look sharper there, and this extension can't read them.
+
 ## Status
 
 Version 1.0.0, GameMaker runtime 2024.14.4. The autotest compares 954 glyphs of 29 texts (ids, places, order) with HarfBuzz's own `hb-shape`, then lines, carets, styles, drawn pixels, errors and memory. All platforms give the same checksum.
