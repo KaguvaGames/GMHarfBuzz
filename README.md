@@ -3,6 +3,10 @@
 Text in every writing system for GameMaker. Arabic letters join, Hindi, Thai and Burmese marks go where they belong, Hebrew runs from right to left, lines break where the rules of Unicode allow it, and emoji have colours. The same letters at the same places on Windows, macOS, Linux, Android, iOS and in browsers.
 Every function starts with `harfbuzz_`. Built on [HarfBuzz](https://github.com/harfbuzz/harfbuzz) 15.2.0, which also shapes the text of Chrome, Firefox and Android.
 
+![A street in the rain at night, its neon signs in Arabic, Persian, Hebrew and Urdu](docs/images/neon.jpg)
+
+Page F6 of the demo: a street of signs in 16 languages, with words from the Universal Declaration of Human Rights. Each sign writes itself letter by letter, so you see the letters join. The street, its light and the rain are the demo's own shaders. `GMHARFBUZZ_SHOW=1` saves the page as pictures.
+
 ```gml
 // Create
 fnt_game = harfbuzz_font_add("fonts/notosans.ttf");                                   // .ttf or .otf: an included file, lower-case

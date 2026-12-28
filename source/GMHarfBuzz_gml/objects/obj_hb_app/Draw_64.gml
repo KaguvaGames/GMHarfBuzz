@@ -2,9 +2,10 @@ draw_clear(DEMO_BACK);
 if (!harfbuzz_is_ready() || page < 0) exit;
 if (page == 3) ht_step();
 if (scene != undefined) scene.draw();
-for (var _i = 0; _i < 5; _i++)
+if (scene != undefined && (scene[$ "film"] ?? false)) exit;
+for (var _i = 0; _i < 6; _i++)
 {
-    var _w = DEMO_W / 5, _x = _i * _w;
+    var _w = DEMO_W / 6, _x = _i * _w;
     draw_set_color(_i == page ? DEMO_BLUE : DEMO_INK);
     draw_rectangle(_x + 2, 4, _x + _w - 3, 39, false);
     demo_text(_x + 14, 9, names[_i], 18, c_white);

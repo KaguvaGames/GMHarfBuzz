@@ -1,5 +1,5 @@
 /// The demo's controller: shows one page at a time, and runs the autotest
-names = ["F1 Languages", "F2 Styles", "F3 Carets", "F4 Tests", "F5 Benchmark"];
+names = ["F1 Languages", "F2 Styles", "F3 Carets", "F4 Tests", "F5 Benchmark", "F6 Neon"];
 page = -1;
 scene = undefined;
 bench = undefined;
@@ -17,6 +17,7 @@ open_page = function(_page)
     else if (_page == 1) scene = new DemoStyles();
     else if (_page == 2) scene = new DemoCaret();
     else if (_page == 3) { if (!variable_global_exists("ht") || global.ht.done) ht_start(); }
+    else if (_page == 5) scene = new DemoNeon(autotest);
     else if (bench == undefined || bench.done) bench = new HarfbuzzBench();
 };
 
@@ -24,7 +25,7 @@ open_page = function(_page)
 // benchmark, then the log file, and the game ends
 autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_get_variable("GMHARFBUZZ_AUTOTEST") != "");
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
-order = [3, 0, 1, 2, 4];
+order = [3, 0, 1, 2, 4, 5];
 turn = -1;
 shot = "";
 hold = false;
