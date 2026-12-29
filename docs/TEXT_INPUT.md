@@ -1,6 +1,6 @@
 # Typing with GMTextInput
 
-[GMTextInput](../../GMTextInput) knows the keyboard, the input methods (Japanese, Chinese, Korean ...), the clipboard and undo. GMHarfBuzz knows how the
+[GMTextInput](https://github.com/KaguvaGames/GMTextInput) knows the keyboard, the input methods (Japanese, Chinese, Korean ...), the clipboard and undo. GMHarfBuzz knows how the
 text looks and where each letter is. Neither needs the other: the game joins them with the code below. Both count places in a text as
 `string_length` does, so numbers go straight from one to the other.
 
