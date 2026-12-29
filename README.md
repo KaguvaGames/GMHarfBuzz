@@ -182,11 +182,11 @@ The autotest runs with the environment variable `GMHARFBUZZ_AUTOTEST=1`, the arg
 
 ## Support
 
-GMHarfBuzz is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMHarfBuzz is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licences
 
-GMHarfBuzz: free to use, also in games you sell. Your game's credits must say "Uses GMHarfBuzz by Kaguva Games". See [LICENSE](LICENSE).
+GMHarfBuzz: free to use, also in games you sell. Your game's credits must say "Uses GMHarfBuzz by Kaguva". See [LICENSE](LICENSE).
 
 HarfBuzz (Old MIT), SheenBidi (Apache-2.0), libunibreak (zlib), stb_image (public domain). No GPL or LGPL. The notices belong into your game's credits: [LICENSES.md](LICENSES.md).
