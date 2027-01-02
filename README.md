@@ -3,9 +3,17 @@
 Text in every writing system for GameMaker. Arabic letters join, Hindi, Thai and Burmese marks go where they belong, Hebrew runs from right to left, lines break where the rules of Unicode allow it, and emoji have colours. The same letters at the same places on Windows, macOS, Linux, Android, iOS and in browsers.
 Every function starts with `harfbuzz_`. Built on [HarfBuzz](https://github.com/harfbuzz/harfbuzz) 15.2.0, which also shapes the text of Chrome, Firefox and Android.
 
-![A street in the rain at night, its neon signs in Arabic, Persian, Hebrew and Urdu](docs/images/neon.jpg)
+![A street in the rain at night, with neon signs of shops in several writing systems](docs/images/neon.jpg)
 
-Page F6 of the demo: a street of signs in 16 languages, with words from the Universal Declaration of Human Rights. Each sign writes itself letter by letter, so you see the letters join. The street, its light and the rain are the demo's own shaders. `GMHARFBUZZ_SHOW=1` saves the page as pictures.
+Page F6 of the demo: a street of shops with signs in 16 languages. Each sign writes itself letter by letter. The street, its light and the rain are the demo's own shaders. `GMHARFBUZZ_SHOW=1` saves the page as pictures.
+
+Three more pages show letters as things in a small world (keys or touch turn and push them):
+
+- **F7 Joining:** solid letters drop in one by one, and the word takes its joined form each time: Arabic, Urdu, Hindi, Bengali, Thai.
+- **F8 Planet:** creatures on a small planet greet in 15 languages and answer with emoji.
+- **F9 Tree:** a tree whose leaves are letters of many scripts.
+
+`GMHARFBUZZ_SHOW` set to `street`, `wall`, `join`, `marks`, `planet`, `tree` or `leaves` writes that scene as raw pictures (1920x1080, 60 for each second) to the folder `harfbuzz_show` of the save folder.
 
 ```gml
 // Create
@@ -41,14 +49,14 @@ What GameMaker does today with each script: [docs/BASELINE.md](docs/BASELINE.md)
 
 ## Status
 
-Version 1.0.0, GameMaker runtime 2024.14.4. The autotest compares 954 glyphs of 29 texts (ids, places, order) with HarfBuzz's own `hb-shape`, then lines, carets, styles, drawn pixels, errors and memory. All platforms give the same checksum.
+Version 1.0.0, GameMaker runtime 2024.14.4. The autotest compares 954 glyphs of 29 texts (ids, places, order) with HarfBuzz's own `hb-shape`, then lines, carets, styles, drawn pixels, errors and memory. All platforms give the same checksum. The runs with 391 were before 6 checks for the demo were added.
 
 | | autotest, 2026-12-13 |
 |---|---|
-| Windows 10 x64 | 391 passed, 0 failed |
-| macOS 27, Apple M1 | 391 passed, 0 failed |
-| Ubuntu 24.04 x64 | 391 passed, 0 failed |
-| HTML5, Edge | 390 passed, 0 failed |
+| Windows 11 x64, 2 January 2027 | 397 passed, 0 failed |
+| macOS 27, Apple M1, 2027-01-02 | 397 passed, 0 failed |
+| Ubuntu 24.04 x64, 2027-01-02 | 397 passed, 0 failed |
+| HTML5, Edge, 2027-01-02 | 396 passed, 0 failed |
 | Android 15, emulator (arm64) | 391 passed, 0 failed |
 | iOS, simulator (iPhone 17) | 391 passed, 0 failed |
 | iPhone 13 (iOS 27.2) | 391 passed, 0 failed, same checksum |

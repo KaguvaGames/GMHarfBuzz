@@ -9,7 +9,7 @@ function ht_start()
         ["general", ht_general], ["fonts", ht_fonts], ["glyphs against hb-shape", ht_reference], ["features and variations", ht_features], ["breaks", ht_breaks], ["words", ht_words],
         ["layouts", ht_layouts], ["options", ht_options], ["styles", ht_styles], ["right to left", ht_rtl], ["carets", ht_carets], ["selections", ht_selections],
         ["errors", ht_errors], ["drawing", ht_drawing], ["drawing in colour", ht_colors], ["drawing moved and turned", ht_transform], ["outlines and shadows", ht_effects],
-        ["emoji", ht_emoji], ["lost pages", ht_lost], ["full pages", ht_pages], ["many texts", ht_many], ["fonts of fonts", ht_lifetimes], ["shutdown", ht_shutdown]];
+        ["emoji", ht_emoji], ["lost pages", ht_lost], ["full pages", ht_pages], ["many texts", ht_many], ["fonts of fonts", ht_lifetimes], ["shaders", ht_shaders], ["shutdown", ht_shutdown]];
 }
 
 /// Call every frame in a Draw event until global.ht.done. A part may give back a function: it is called every frame until it returns true
@@ -881,4 +881,17 @@ function ht_shutdown()
     _l = ht_layout("back");
     ht_ok(harfbuzz_layout_get_size(_l).width > 20, "it works again");
     harfbuzz_layout_destroy(_l);
+}
+
+/// Every shader of the extension's tools and of the demo's pages
+function ht_shaders()
+{
+    ht_ok(shader_is_compiled(shd_harfbuzz), "shd_harfbuzz");
+    ht_ok(shader_is_compiled(shd_harfbuzz_copy), "shd_harfbuzz_copy");
+    ht_ok(shader_is_compiled(shd_hb_glow), "shd_hb_glow");
+    ht_ok(shader_is_compiled(shd_hb_street), "shd_hb_street");
+    ht_ok(shader_is_compiled(shd_hb_toys), "shd_hb_toys");
+    var _shops = neon_shops(), _missing = "";
+    for (var _i = 0; _i < array_length(_shops); _i++) _missing += harfbuzz_font_get_missing(neon_font(_shops[_i][1]), _shops[_i][2]);
+    ht_is(_missing, "", "every letter of the signs is there");
 }

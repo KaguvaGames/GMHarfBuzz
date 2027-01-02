@@ -1,10 +1,43 @@
-// The page "Neon": words from the Universal Declaration of Human Rights in 16 languages, as the signs of a street in the rain.
-// Every sign is one layout that writes itself letter by letter (harfbuzz_layout_draw's last argument), so you can see the letters join. The
-// street and its light are the demo's own shaders (shd_hb_street, shd_hb_glow).
+// The page "Neon": the shops of a street in the rain, each with its sign in another of 16 languages.
+// Every sign is one layout that writes itself letter by letter (harfbuzz_layout_draw's last argument). The street and its light are the demo's own shaders (shd_hb_street, shd_hb_glow).
 // GMHARFBUZZ_SHOW=1 saves the page as pictures, 30 for each second, in the folder "show" of the save folder ("quick": only a few).
+// GMHARFBUZZ_SHOW=street and =wall are film clips of its two halves (HbReel in scr_hb_stage).
 
 #macro NEON_W 1024
-#macro NEON_H 256
+#macro NEON_H 384
+#macro NEON_PAGE 3072   // all signs: two beside each other, eight rows
+
+/// The signs: language, its code, the word, the drawing, how much lower to write it so that it stands in the middle (part of its size). Coffee, tea, a cafe, ramen, and two bookshops
+function neon_shops()
+{
+    return [
+        ["English", "en", "COFFEE", "cup", -0.02],
+        ["Arabic", "ar", "مقهى", "cup", -0.07],
+        ["Japanese", "ja", "ラーメン", "bowl", -0.08],
+        ["Hindi", "hi", "चाय", "pot", 0.07],
+        ["Thai", "th", "กาแฟ", "cup", 0.07],
+        ["Korean", "ko", "커피", "cup", -0.06],
+        ["Hebrew", "he", "קפה", "cup", -0.18],
+        ["Chinese", "zh-Hans", "书店", "book", -0.05],
+        ["Tamil", "ta", "தேநீர்", "pot", 0.01],
+        ["Spanish", "es", "Librería", "book", -0.0],
+        ["Burmese", "my", "လက်ဖက်ရည်", "pot", 0.03],
+        ["Urdu", "ur", "چائے", "pot", -0.3],
+        ["Khmer", "km", "កាហ្វេ", "cup", -0.22],
+        ["Bengali", "bn", "চা", "pot", 0.1],
+        ["Persian", "fa", "چای", "pot", -0.02],
+        ["Vietnamese", "vi", "Cà phê", "cup", -0.12]
+    ];
+}
+
+/// The fonts for Chinese, Japanese and Korean have only the letters of the demo's texts; the signs have two small ones of their own
+function neon_font(_language)
+{
+    if (_language != "zh-Hans" && _language != "ko") return demo_font_for(_language);
+    var _f = demo_fonts(), _name = _language == "ko" ? "notosanskr_signs" : "notosanssc_signs";
+    if (!struct_exists(_f, _name)) struct_set(_f, _name, harfbuzz_font_add($"gmharfbuzz/{_name}.ttf"));
+    return struct_get(_f, _name);
+}
 
 function DemoNeon(_still) constructor
 {
@@ -12,29 +45,24 @@ function DemoNeon(_still) constructor
     still = _still;
     show = os_browser == browser_not_a_browser ? environment_get_variable("GMHARFBUZZ_SHOW") : "";
     film = show != "";
+    reel = obj_hb_app.reel;
     frames = 0;
     time = still ? 5.5 : 0;
     length = 19;
+    if (reel != undefined) time = reel.name == "wall" ? 12.8 : 1.2;
     surfaces = array_create(5, -1); // letters, mirror, picture, two for the glow
     signs = [];
     written = [];
     static _hues = [ #ff3d6e, #2fd8ff, #ffb02e, #9b6bff, #4dff9a, #ff6bd6, #ff7a3d, #58a6ff];
-    var _all = demo_samples(), _leave = ["English", "Vietnamese, separate marks", "Mixed directions", "Korean, separate letters", "Emoji"];
-    for (var _i = 0; _i < array_length(_all); _i++)
-    {
-        var _s = _all[_i];
-        if (array_contains(_leave, _s[0])) continue;
-        add(_s[0], _s[1], _s[2]);
-    }
-    add("English", "en", "All human beings are born free and equal in dignity and rights.");
-    add("Spanish", "es", "Todos los seres humanos nacen libres e iguales en dignidad y derechos.");
-    // the street: 12 signs on its sides, and at its end a wall with all of them
+    var _all = neon_shops();
+    for (var _i = 0; _i < array_length(_all); _i++) add(_all[_i][0], _all[_i][1], _all[_i][2], _all[_i][3], _all[_i][4]);
+    // the street: the signs on its sides, and at its end a wall with all of them
     count = array_length(signs);
     for (var _i = 0; _i < count; _i++)
     {
         var _s = signs[_i], _left = _i mod 2 == 0;
-        _s.places = [[_left ? -3.3 : 3.3, 12 + _i * 7.2, 2.7 + (_i * 37 mod 5) * 0.40, _left ? 14 : -14, 3.0]];
-        array_push(_s.places, [(_i mod 4 - 1.5) * 5.0, 158, 9.0 - (_i div 4) * 1.75, 0, 2.4]);
+        _s.places = [[_left ? -3.3 : 3.3, 12 + _i * 7.2, 2.7 + (_i * 37 mod 5) * 0.40, _left ? 14 : -14, 2.75]];
+        array_push(_s.places, [(_i mod 4 - 1.5) * 5.15, 158, 10.3 - (_i div 4) * 2.75, 0, 2.5]);
     }
     vertex_format_begin();
     vertex_format_add_position_3d();
@@ -79,7 +107,7 @@ function DemoNeon(_still) constructor
     vertex_freeze(dome);
     for (var _i = 0; _i < count; _i++)
     {
-        var _s = signs[_i], _u = (_i mod 2) * 0.5, _v = (_i div 2) * NEON_H / 2048, _uv = [_u, _v, _u + 0.5, _v + NEON_H / 2048];
+        var _s = signs[_i], _u = (_i mod 2) * 0.5, _v = (_i div 2) * NEON_H / NEON_PAGE, _uv = [_u, _v, _u + 0.5, _v + NEON_H / NEON_PAGE];
         _s.boards = [];
         for (var _k = 0; _k < 2; _k++)
         {
@@ -92,30 +120,45 @@ function DemoNeon(_still) constructor
         }
     }
 
-    static add = function(_name, _language, _text)
+    static add = function(_name, _language, _text, _picture, _lower)
     {
-        var _rtl = array_contains(["ar", "fa", "ur", "he"], _language), _size = _language == "ur" ? 46 : 62, _layout = 0, _box = undefined;
-        // the largest size that fits on the sign
-        repeat (12)
+        var _size = 230, _layout = 0, _box = undefined;
+        // the largest size that fits on the sign, on one line, beside the drawing
+        repeat (24)
         {
             if (_layout != 0) harfbuzz_layout_destroy(_layout);
-            _layout = harfbuzz_layout_create(demo_font_for(_language), _size, _text);
+            _layout = harfbuzz_layout_create(neon_font(_language), _size, _text);
             harfbuzz_layout_set_language(_layout, _language);
-            harfbuzz_layout_set_option(_layout, HarfbuzzOption.Width, NEON_W - 110);
-            harfbuzz_layout_set_option(_layout, HarfbuzzOption.Align, HarfbuzzAlign.Center);
             _box = harfbuzz_layout_get_size(_layout);
-            if (_box.height < NEON_H - 74) break;
-            _size *= 0.93;
+            if (_box.width < NEON_W - 420 && _box.height < NEON_H - 50) break;
+            _size *= 0.94;
         }
-        array_push(signs, { name: _name, text: _text, layout: _layout, height: _box.height, letters: string_length(_text), colour: _hues[array_length(signs) mod 8] });
+        array_push(signs, { name: _name, text: _text, layout: _layout, width: _box.width, height: _box.height, letters: string_length(_text), right: harfbuzz_text_is_right_to_left(_text), picture: _picture, lower: _lower * _size, colour: _hues[array_length(signs) mod 8] });
         array_push(written, -1);
+    };
+    /// A drawing of glass tubes, 200 x 200, of which a part is there already
+    static tube = function(_x, _y, _picture, _part)
+    {
+        static _tubes = {
+            cup: [[35, 85, 42, 150, 60, 172, 115, 172, 133, 150, 140, 85, 35, 85], [139, 100, 168, 98, 176, 120, 164, 142, 136, 144], [66, 64, 56, 48, 70, 34, 60, 16], [108, 64, 98, 48, 112, 34, 102, 16], [18, 190, 158, 190]],
+            pot: [[62, 80, 42, 110, 44, 145, 66, 172, 124, 172, 146, 145, 148, 110, 128, 80, 62, 80], [44, 138, 24, 124, 14, 92, 4, 84], [146, 104, 178, 96, 190, 122, 176, 148, 144, 150], [66, 78, 78, 62, 112, 62, 124, 78], [95, 60, 95, 46], [20, 62, 12, 46, 24, 32, 16, 14]],
+            bowl: [[14, 96, 186, 96, 176, 138, 148, 166, 128, 176, 72, 176, 52, 166, 24, 138, 14, 96], [66, 176, 62, 190, 138, 190, 134, 176], [30, 94, 46, 74, 66, 88, 84, 68, 104, 86, 122, 70, 140, 90], [104, 80, 176, 10], [122, 84, 194, 26]],
+            book: [[100, 50, 76, 34, 44, 30, 12, 36, 12, 158, 44, 152, 76, 156, 100, 172, 124, 156, 156, 152, 188, 158, 188, 36, 156, 30, 124, 34, 100, 50, 100, 172], [32, 64, 54, 62, 80, 70], [32, 92, 54, 90, 80, 98], [32, 120, 54, 118, 80, 126], [168, 64, 146, 62, 120, 70], [168, 92, 146, 90, 120, 98], [168, 120, 146, 118, 120, 126]]
+        };
+        var _all = _tubes[$ _picture], _n = ceil(array_length(_all) * _part);
+        for (var _i = 0; _i < _n; _i++)
+        {
+            var _p = _all[_i];
+            for (var _k = 0; _k + 3 < array_length(_p); _k += 2) draw_line_width_color(_x + _p[_k], _y + _p[_k + 1], _x + _p[_k + 2], _y + _p[_k + 3], 11, c_red, c_red);
+            for (var _k = 0; _k < array_length(_p); _k += 2) draw_circle_color(_x + _p[_k], _y + _p[_k + 1], 5, c_red, c_red, false);
+        }
     };
     static step = function() { if (film) time += 1 / 60; else if (!still) time += min(delta_time / 1000000, 0.1); };
     /// How far along the street the camera is
     static walk = function(_t)
     {
         var _f = clamp(_t / 15, 0, 1);
-        return lerp(-3, 146, _f * 0.75 + 0.25 * _f * _f * (3 - 2 * _f));
+        return lerp(-3, 144.4, _f * 0.75 + 0.25 * _f * _f * (3 - 2 * _f)) + clamp((_t - 14) / 5, 0, 1) * 1.2;
     };
     static canvas = function(_i, _w, _h)
     {
@@ -127,11 +170,11 @@ function DemoNeon(_still) constructor
     /// The letters of all signs on one surface. Only a sign that writes itself is drawn again
     static write = function(_shown)
     {
-        if (canvas(0, 2048, 2048)) for (var _i = 0; _i < count; _i++) written[_i] = -1;
+        if (canvas(0, 2048, NEON_PAGE)) for (var _i = 0; _i < count; _i++) written[_i] = -1;
         surface_set_target(surfaces[0]);
         for (var _i = 0; _i < count; _i++)
         {
-            var _s = signs[_i], _n = floor(_shown[_i] * _s.letters), _x = (_i mod 2) * NEON_W, _y = (_i div 2) * NEON_H;
+            var _s = signs[_i], _n = floor(_shown[_i] * 40), _x = (_i mod 2) * NEON_W, _y = (_i div 2) * NEON_H;
             if (_n == written[_i]) continue;
             written[_i] = _n;
             gpu_set_blendenable(false);
@@ -145,8 +188,14 @@ function DemoNeon(_still) constructor
             gpu_set_blendmode(bm_normal);
             draw_roundrect_color_ext(_x + 19, _y + 19, _x + NEON_W - 20, _y + NEON_H - 20, 28, 28, c_blue, c_blue, false);
             gpu_set_blendmode(bm_add);
-            if (_n > 0) harfbuzz_layout_draw(_s.layout, _x + 55, _y + (NEON_H - _s.height) / 2 - 8, 1, 1, 0, c_red, 1, _n);
-            demo_text(_x + 34, _y + NEON_H - 50, _s.name, 17, #780000);
+            if (_n > 0)
+            {
+                // the drawing stands where the word begins
+                var _all = 200 + 60 + _s.width, _left = _x + (NEON_W - _all) / 2;
+                harfbuzz_layout_draw(_s.layout, _s.right ? _left : _left + 260, _y + (NEON_H - _s.height) / 2 + _s.lower, 1, 1, 0, c_red, 1, ceil(_n / 40 * _s.letters));
+                gpu_set_blendmode_ext(bm_one, bm_one);
+                tube(_s.right ? _left + _s.width + 60 : _left, _y + (NEON_H - 200) / 2, _s.picture, _n / 40);
+            }
             gpu_set_blendmode(bm_normal);
         }
         surface_reset_target();
@@ -192,7 +241,7 @@ function DemoNeon(_still) constructor
     };
     static draw = function()
     {
-        var _w = film ? 1920 : DEMO_W, _h = film ? 1080 : DEMO_H, _t = time mod length, _y = walk(_t), _shown = [], _near = [];
+        var _w = reel != undefined ? 3840 : (film ? 1920 : DEMO_W), _h = _w * DEMO_H / DEMO_W, _t = time mod length, _y = walk(_t), _shown = [], _near = [];
         if (frames == 0 || _t < 0.05) for (var _i = 0; _i < count; _i++) written[_i] = -1;
         for (var _i = 0; _i < count; _i++)
         {
@@ -266,6 +315,12 @@ function DemoNeon(_still) constructor
         draw_set_alpha(1);
         frames++;
         if (!film) return;
+        if (reel != undefined)
+        {
+            reel.keep(surfaces[2]);
+            if (reel.nr >= (reel.name == "wall" ? 360 : 600)) reel.finish();
+            return;
+        }
         if (frames mod (show == "quick" ? 60 : 2) == 1) surface_save(surfaces[2], $"show/{string_replace_all(string_format(frames div 2, 4, 0), " ", "0")}.png");
         if (frames >= length * 60) game_end();
     };

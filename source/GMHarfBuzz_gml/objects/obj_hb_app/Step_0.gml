@@ -1,17 +1,21 @@
 /// @desc Pages and the autotest
 if (!harfbuzz_is_ready()) exit; // a browser loads the library
-if (!started && !autotest) open_page(os_browser == browser_not_a_browser && environment_get_variable("GMHARFBUZZ_SHOW") != "" ? 5 : 0);
+if (!started && !autotest) 
+{
+    if (reel != undefined) open_page(clips[$ reel.name]);
+    else open_page(os_browser == browser_not_a_browser && environment_get_variable("GMHARFBUZZ_SHOW") != "" ? 5 : 0);
+}
 started = true;
 if (!autotest)
 {
-    for (var _i = 0; _i < 6; _i++) if (keyboard_check_pressed(vk_f1 + _i)) open_page(_i);
-    if (mouse_check_button_pressed(mb_left) && device_mouse_y_to_gui(0) < 44) open_page(clamp(device_mouse_x_to_gui(0) div (DEMO_W / 6), 0, 5));
+    for (var _i = 0; _i < pages; _i++) if (keyboard_check_pressed(vk_f1 + _i)) open_page(_i);
+    if (mouse_check_button_pressed(mb_left) && device_mouse_y_to_gui(0) < 44) open_page(clamp(device_mouse_x_to_gui(0) div (DEMO_W / pages), 0, pages - 1));
 }
 else
 {
     frames++;
     if (turn < 0 && frames < 30) exit; // let the window appear
-    var _over = turn < 0 || ((page < 3 || page == 5) && frames > 40) || (page == 3 && global.ht.done && frames > 5) || (page == 4 && bench.done);
+    var _over = turn < 0 || ((page < 3 || page > 4) && frames > 40) || (page == 3 && global.ht.done && frames > 5) || (page == 4 && bench.done);
     if (frames == 5 && page == 1) scene.time = 250;
     if (frames == 5 && page == 2)
     {
@@ -33,7 +37,7 @@ else
     {
         if (turn >= 0)
         {
-            if (!hold) { hold = true; shot = ["languages", "styles", "carets", "tests", "benchmark", "neon"][page]; exit; } // one more frame for the picture
+            if (!hold) { hold = true; shot = ["languages", "styles", "carets", "tests", "benchmark", "neon", "joining", "planet", "tree"][page]; exit; } // one more frame for the picture
             hold = false;
         }
         turn++;

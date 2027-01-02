@@ -14,7 +14,8 @@ from fontTools.varLib import instancer
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "source/GMHarfBuzz_gml/datafiles/gmharfbuzz"
 SAMPLES = json.loads((ROOT / "tests/samples.json").read_text(encoding="utf-8"))
-DEMO = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "source/GMHarfBuzz_gml/scripts").glob("scr_hb_*/*.gml"))
+DEMO = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "source/GMHarfBuzz_gml/scripts").glob("scr_hb_*/*.gml") if p.stem != "scr_hb_neon")
+SIGNS = (ROOT / "source/GMHarfBuzz_gml/scripts/scr_hb_neon/scr_hb_neon.gml").read_text(encoding="utf-8")
 EXTRA = "日本語中文人間一二三四五六七八九十百千万円年月日、。「」ー・…！？：（），0123456789"
 PUNCTUATION = list(range(0x2000, 0x2070)) + [0x25CC, 0xA0, 0x20]
 
@@ -47,6 +48,9 @@ KEEP = {
     "notosansjp": ("NotoSansJP", part(texts("ja") + DEMO + EXTRA, CJK) + list(range(0x3040, 0x3100)) + ASCII, []),
     "notosanssc": ("NotoSansSC", part(texts("zh-Hans") + DEMO + EXTRA, CJK) + ASCII, []),
     "notosanskr": ("NotoSansKR", part(texts("ko") + DEMO, HANGUL) + [0x1112, 0x1161, 0x11AB, 0x1100, 0x1173, 0x11AF, ord("한"), ord("글")] + ASCII, []),
+    # the shops of the page "Neon": files of their own, so that the glyph numbers in reference.json stay
+    "notosanssc_signs": ("NotoSansSC", part(SIGNS, [(0x4E00, 0x9FFF)]), []),
+    "notosanskr_signs": ("NotoSansKR", part(SIGNS, [(0xAC00, 0xD7AF)]), []),
     "notocoloremoji": ("Noto-COLRv1", part(texts("en", "es") + DEMO, EMOJI) + [0x20E3, 0x23, 0x2A] + list(range(0x30, 0x3A)), None),
     "notocoloremoji_pictures": ("NotoColorEmoji", [0x1F600, 0x2764, 0xFE0F, 0x1F44D, 0x1F3FD], None),
 }

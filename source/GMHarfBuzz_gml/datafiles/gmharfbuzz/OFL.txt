@@ -1,4 +1,15 @@
-Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) (Noto Sans)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic) (Noto Naskh Arabic)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq) (Noto Nastaliq Urdu)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/hebrew) (Noto Sans Hebrew)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari) (Noto Sans Devanagari)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/bengali) (Noto Sans Bengali)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil) (Noto Sans Tamil)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai) (Noto Sans Thai)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/khmer) (Noto Sans Khmer)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/myanmar) (Noto Sans Myanmar)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Sans JP, SC and KR)
+Copyright 2021 Google Inc. All Rights Reserved. (Noto Color Emoji)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

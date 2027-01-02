@@ -2,13 +2,13 @@ draw_clear(DEMO_BACK);
 if (!harfbuzz_is_ready() || page < 0) exit;
 if (page == 3) ht_step();
 if (scene != undefined) scene.draw();
-if (scene != undefined && (scene[$ "film"] ?? false)) exit;
-for (var _i = 0; _i < 6; _i++)
+if (scene != undefined && page >= 5 && scene.film) exit;
+for (var _i = 0; _i < pages; _i++)
 {
-    var _w = DEMO_W / 6, _x = _i * _w;
+    var _w = DEMO_W / pages, _x = _i * _w;
     draw_set_color(_i == page ? DEMO_BLUE : DEMO_INK);
     draw_rectangle(_x + 2, 4, _x + _w - 3, 39, false);
-    demo_text(_x + 14, 9, names[_i], 18, c_white);
+    demo_text(_x + 12, 10, names[_i], 16, c_white);
 }
 var _title = "";
 if (scene != undefined) _title = scene.title;
